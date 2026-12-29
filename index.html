@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TokenPocket Onchain Holiday Playbook — Zero-Gas, Stablecoin Gas &amp; TRON Subsidy Guide</title>
+  <meta name="description" content="Interactive guide and transfer-screen simulator for TokenPocket Solana token fee payments, EVM & TRON alternative gas (EIP-7702, USDT/USDD), Zero-Gas transfers (2/day), and TRON Daily Subsidy." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="7" fill="#2980FE"/>
+            <path d="M8 10.5H20M14 10.5V19.5M14 15H17.5C18.88 15 20 13.88 20 12.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            Onchain Holiday Playbook
+            <span class="pill-blue">TOKENPOCKET TRANSFER GUIDE</span>
+          </div>
+          <div class="brand-sub">Solana Token Fees · EVM &amp; TRON Alternative Gas (EIP-7702) · Zero-Gas (2/day) &amp; TRON Daily Subsidy</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-soft" data-jump-preset="solana_fee">1. Solana Fee</button>
+        <button type="button" class="btn btn-soft" data-jump-preset="tron_usdt_gas">2. TRON USDT/USDD</button>
+        <button type="button" class="btn btn-soft" data-jump-preset="tron_subsidy">3. TRON Subsidy</button>
+        <button type="button" class="btn btn-primary" id="btnCopySummary">Copy Route Notes</button>
+      </div>
+    </header>
+
+    <!-- 3 REQUIRED TOPICS HERO STRIP -->
+    <section class="pillars-grid" aria-label="Three Core Transfer Features">
+      <article class="pillar-card pillar-blue">
+        <div class="pillar-num">TOPIC 01 · SOLANA</div>
+        <h2>Pay Solana Network Fees With Stablecoins</h2>
+        <p>Select <strong>USDT or USDC</strong> on the Solana Transfer screen under <em>Network Fee / Pay With</em> and verify the exact fee due before confirming — plus <strong>2 Gas-Free transfers/day</strong> on eligible sends.</p>
+      </article>
+
+      <article class="pillar-card pillar-navy">
+        <div class="pillar-num">TOPIC 02 · EVM &amp; TRON</div>
+        <h2>Alternative Gas on 6 Networks (EIP-7702 + TRON)</h2>
+        <p>Covers <strong>Ethereum, BNB Chain, Base, Polygon, Arbitrum, and TRON</strong>. Pay transfer or swap gas directly with stablecoins — e.g. cover TRON TRC20 fees with <strong>USDT or USDD</strong> without buying TRX first.</p>
+      </article>
+
+      <article class="pillar-card pillar-emerald">
+        <div class="pillar-num">TOPIC 03 · FREE &amp; SUBSIDY</div>
+        <h2>2 Daily Zero-Gas Transfers &amp; TRON Daily Subsidy</h2>
+        <p>Enjoy <strong>2 free same-network transfers/day</strong> across eligible tokens on BNB Chain, Solana, Polygon, Ethereum &amp; Base — and claim TokenPocket's global <strong>TRON Daily Subsidy</strong> (up to 100% off) right from the Transfer screen.</p>
+      </article>
+    </section>
+
+    <!-- MAIN INTERACTIVE WORKBENCH -->
+    <main class="workbench">
+      <!-- LEFT: INTERACTIVE ROUTE CONFIGURATOR & CHECKLIST -->
+      <section class="panel" aria-label="Interactive Fee & Subsidy Simulator">
+        <div class="panel-head">
+          <div>
+            <h3>Interactive Multi-Chain Fee &amp; Subsidy Planner</h3>
+            <p class="panel-sub">Pick a network, token, and daily quota state to see the exact fee route and mobile tap path.</p>
+          </div>
+          <span class="status-pill" id="routeBadge">Gas-Free</span>
+        </div>
+
+        <!-- 7 NETWORK SELECTOR PILLS -->
+        <div>
+          <div class="micro-label">SELECT NETWORK (ALL 7 SUPPORTED CHAINS)</div>
+          <div class="chain-tabs" id="chainTabs" role="tablist" aria-label="Select Blockchain Network"></div>
+        </div>
+
+        <!-- CONTROLS ROW -->
+        <div class="controls-grid">
+          <div class="ctrl-box">
+            <label for="tokenSelect">Asset to Send</label>
+            <select id="tokenSelect" class="ctrl-select"></select>
+          </div>
+
+          <div class="ctrl-box">
+            <label for="actionSelect">Transaction Type</label>
+            <select id="actionSelect" class="ctrl-select">
+              <option value="same_chain_transfer">Same-Network Transfer</option>
+              <option value="swap_cross_chain">Swap / Cross-Chain (Trade)</option>
+            </select>
+          </div>
+
+          <div class="ctrl-box" id="quotaControlBox">
+            <label for="quotaSelect">Daily Free Transfers Used</label>
+            <select id="quotaSelect" class="ctrl-select">
+              <option value="0">0 / 2 used (2 Free Left)</option>
+              <option value="1">1 / 2 used (1 Free Left)</option>
+              <option value="2">2 / 2 used (Quota Full)</option>
+            </select>
+          </div>
+
+          <div class="ctrl-box" id="tronSubsidyBox" hidden>
+            <label for="subsidySelect">TRON Daily Subsidy Pool</label>
+            <select id="subsidySelect" class="ctrl-select">
+              <option value="available">Available (Claim Before Send)</option>
+              <option value="depleted">Daily Pool Claimed Out</option>
+            </select>
+          </div>
+
+          <div class="ctrl-box">
+            <label for="altFeeSelect">Alt Fee Token ("Pay With")</label>
+            <select id="altFeeSelect" class="ctrl-select"></select>
+          </div>
+        </div>
+
+        <!-- ROUTE RESULT CALLOUT -->
+        <div class="route-callout" id="routeCallout"></div>
+
+        <!-- STEP-BY-STEP WALKTHROUGH -->
+        <div>
+          <div class="micro-label">EXACT IN-APP STEP-BY-STEP FLOW</div>
+          <ol class="steps-list" id="stepsList"></ol>
+        </div>
+
+        <!-- PRE-CONFIRM SAFETY CHECKLIST -->
+        <div class="safety-box">
+          <div class="micro-label">PRE-CONFIRMATION VERIFICATION &amp; SECURITY</div>
+          <ul class="safety-list" id="safetyList"></ul>
+        </div>
+      </section>
+
+      <!-- RIGHT: INTERACTIVE TOKENPOCKET TRANSFER SCREEN VISUALIZER -->
+      <aside class="phone-panel" aria-label="Interactive Transfer Screen Preview">
+        <div class="sim-disclaimer">Interactive Educational Preview · Always verify live supported tokens &amp; fees inside the official TokenPocket App</div>
+
+        <div class="phone-frame">
+          <div class="phone-notch">
+            <span>TokenPocket</span>
+            <span class="phone-net-pill" id="phoneNetPill">Solana</span>
+          </div>
+
+          <div class="phone-screen">
+            <div class="phone-header">
+              <span class="phone-title" id="phoneTitle">Send USDT</span>
+              <span class="phone-tag" id="phoneTag">SVM</span>
+            </div>
+
+            <!-- TRON SUBSIDY BANNER (Visible on TRON) -->
+            <div class="tron-banner" id="phoneTronBanner" hidden>
+              <div>
+                <div class="tron-banner-title">TRON Daily Transfer Subsidy</div>
+                <div class="tron-banner-sub" id="phoneTronSub">Global daily pool · Save up to 100% on Energy &amp; Bandwidth</div>
+              </div>
+              <button type="button" class="btn-claim" id="btnSimClaim">Claim</button>
+            </div>
+
+            <!-- EIP-7702 SMART ACCOUNT NOTE (Visible on EVM) -->
+            <div class="eip-banner" id="phoneEipBanner" hidden>
+              <strong>EIP-7702 Smart Account:</strong> First-time EVM use prompts a quick smart-wallet upgrade so you can pay gas in stablecoins without holding native tokens.
+            </div>
+
+            <div class="phone-field">
+              <div class="pf-label">Recipient Address (<span id="phoneMatchNet">Solana</span>)</div>
+              <div class="pf-value mono" id="phoneAddress">So1anaDemoRecipient...9xK4 (Verify Match)</div>
+            </div>
+
+            <div class="phone-field">
+              <div class="pf-label">Transfer Amount</div>
+              <div class="pf-amount-row">
+                <span class="pf-amount" id="phoneAmount">100.00</span>
+                <span class="pf-token" id="phoneToken">USDT</span>
+              </div>
+            </div>
+
+            <!-- NETWORK FEE / PAY WITH CARD -->
+            <div class="fee-card" id="phoneFeeCard">
+              <div class="fee-card-top">
+                <span class="pf-label">Network Fee · Payment Method</span>
+                <span class="fee-pill" id="phoneFeePill">Gas-Free</span>
+              </div>
+              <div class="fee-selector-row" id="phonePayOptions"></div>
+              <div class="fee-line">
+                <span>Estimated Fee Due</span>
+                <strong id="phoneFeeVal">0 (Gas-Free)</strong>
+              </div>
+              <div class="fee-note" id="phoneFeeNote">Check live fee &amp; remaining daily quota in the app before confirming.</div>
+            </div>
+
+            <div class="phone-confirm-btn" id="phoneConfirmBtn">Review Details &amp; Confirm</div>
+          </div>
+        </div>
+
+        <!-- ZERO-GAS VS STABLECOIN GAS DISTINCTION CARD -->
+        <div class="compare-card">
+          <h4>Zero-Gas vs. Stablecoin Gas Payment — Know the Difference</h4>
+          <div class="compare-cols">
+            <div>
+              <strong class="text-emerald">Gas-Free Transfer (2/day)</strong>
+              <p>Waives the fee completely (<code>Gas-Free / 0</code>) on eligible same-network tokens until your 2 daily slots are used.</p>
+            </div>
+            <div>
+              <strong class="text-blue">Stablecoin Gas Payment</strong>
+              <p>A payment method after free slots run out (or on swaps/cross-chain/TRON): lets you pay the displayed fee in USDT, USDC, or USDD.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- COMPLETE 7-CHAIN MATRIX & TRON BANDWIDTH/ENERGY REFERENCE -->
+    <section class="matrix-section" aria-label="Complete Multi-Chain Matrix">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Official 7-Network Coverage Matrix (Fact-Checked)</h3>
+            <p class="panel-sub">Click any row to load that network into the interactive simulator above. Always verify live availability inside TokenPocket.</p>
+          </div>
+          <div class="official-links">
+            <a href="https://www.tokenpocket.pro/en/blog/how-to-use-stablecoin-gas-payment-service" target="_blank" rel="noopener noreferrer">Stablecoin Gas Guide &nearr;</a>
+            <a href="https://www.tokenpocket.pro/en/blog/how-to-use-zero-gas-stablecoin-transfers-service" target="_blank" rel="noopener noreferrer">Zero-Gas Guide &nearr;</a>
+            <a href="https://www.tokenpocket.pro/en/blog/how-to-claim-tron-transfer-subsidy" target="_blank" rel="noopener noreferrer">TRON Subsidy Guide &nearr;</a>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="chain-table">
+            <thead>
+              <tr>
+                <th>Network</th>
+                <th>Native Gas</th>
+                <th>Alt Gas Payment ("Pay With")</th>
+                <th>Zero-Gas Eligible Tokens (2/day)</th>
+                <th>Special Mechanism</th>
+              </tr>
+            </thead>
+            <tbody id="matrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tron-edu-grid">
+        <article class="edu-card">
+          <div class="micro-label">WHY TRC20-USDT COSTS MORE THAN TRX</div>
+          <h4>TRON Bandwidth vs. Energy Explained</h4>
+          <p><strong>Bandwidth</strong> records standard TRX transfers. <strong>Energy</strong> executes smart contracts — every TRC20-USDT transfer invokes the USDT contract and uses <em>both</em> Bandwidth and Energy, burning TRX if your account lacks resources.</p>
+        </article>
+        <article class="edu-card">
+          <div class="micro-label">GLOBAL · FIRST-COME, FIRST-SERVED</div>
+          <h4>How TRON Daily Subsidy Works</h4>
+          <p>No regional restriction. Open the TRON Transfer page in advance, tap <strong>Subsidy &rarr; Claim</strong>, then confirm the deduction line. "Save up to 100%" depends on daily pool stock, recipient status, and network parameters.</p>
+        </article>
+        <article class="edu-card">
+          <div class="micro-label">SELF-CUSTODY GOLDEN RULES</div>
+          <h4>Zero-Leak Holiday Security Checklist</h4>
+          <p>Update only via <strong>www.tokenpocket.pro</strong>. Never capture or share seed phrases or private keys in screenshots. Always verify sending and receiving networks match — Zero-Gas does not apply to cross-chain bridges.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>Onchain Holiday Playbook · Original Interactive Guide for TokenPocket Holiday Creator Challenge (#TokenPocket #StablecoinWallet)</div>
+      <div>Educational resource · Verify live quotas, tokens, and fees inside the official TokenPocket App · Never share private keys</div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
